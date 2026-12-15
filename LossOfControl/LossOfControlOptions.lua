@@ -45,6 +45,18 @@ local function IsOptionEnable()
     return profileDB[lossOfControl];
 end
 
+-- scale is saved per account (db.global), so every character shares it
+local DEFAULT_SCALE = 1;
+
+local function GetScaleValue()
+    return LossOfControl.db.global.scale or DEFAULT_SCALE;
+end
+
+local function SetScaleValue(_, value)
+    LossOfControl.db.global.scale = value;
+    LossOfControlFrame:SetScale(value);
+end
+
 LossOfControl.default = {
     locale = "enUS",
     [lossOfControl] = true,
@@ -126,6 +138,17 @@ LossOfControl.options = {
             values = LOC_OPTION_VALUE,
             disabled = not IsOptionEnable,
         },
+        scale = {
+            order = 6,
+            type = "range",
+            name = "Scale",
+            desc = "Size of the alert (all characters on this account)",
+            min = 0.5,
+            max = 2,
+            step = 0.05,
+            get = GetScaleValue,
+            set = SetScaleValue,
+        },
     },
 };
 
@@ -150,6 +173,7 @@ function LossOfControl:OnInitialize()
 
     self:SetupOptions();
     self:SetDisplay();
+    LossOfControlFrame:SetScale(GetScaleValue());
     LoC_CVar.SetCVar("lossOfControl", self.db.char.myVal["Loss Of Control Alerts"]);
     self:SendMessage("VARIABLES_LOADED", LossOfControlFrame);
 
